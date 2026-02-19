@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://60wattsofclarity.com/sitemap-index.xml

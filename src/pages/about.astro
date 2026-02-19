@@ -1,0 +1,194 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Container from '../components/shared/Container.astro';
+import BioSection from '../components/about/BioSection.astro';
+import Timeline from '../components/about/Timeline.astro';
+import { getSiteSettings, getTimelineEvents, getFrameworks } from '../lib/directus';
+import { BookOpen, Wrench, Rocket } from '@lucide/astro';
+
+export const prerender = true;
+
+const settings = await getSiteSettings();
+const timelineEvents = await getTimelineEvents();
+const frameworks = await getFrameworks();
+
+// Hardcoded fallback frameworks when CMS has none
+const fallbackFrameworks = [
+  {
+    title: 'WATT Thinking',
+    slug: 'watt-thinking',
+    description: 'Ethical AI decision-making framework. WATT Thinking provides a structured approach to evaluating when and how to use AI in human-centered practice, ensuring every implementation decision is grounded in ethical reasoning.',
+    content: '<p>WATT Thinking is the cornerstone of our approach to AI implementation. It guides practitioners through a systematic evaluation process that considers the ethical, practical, and human dimensions of every AI integration decision.</p><p>The framework asks: <strong>W</strong>ho is affected? <strong>A</strong>re there risks? <strong>T</strong>ransparency — is it clear AI is involved? <strong>T</strong>esting — has it been validated?</p>',
+    icon: 'Lightbulb',
+  },
+  {
+    title: 'Constitution',
+    slug: 'constitution',
+    description: 'Guiding principles for AI behavior. The Constitution defines the core values and behavioral boundaries that every AI agent must follow, ensuring alignment with human-centered practice ethics.',
+    content: '<p>The Constitution establishes non-negotiable principles that govern how our AI agents behave. It draws from social work ethics, clinical best practices, and responsible AI development standards to create a unified behavioral framework.</p>',
+    icon: 'FileText',
+  },
+  {
+    title: 'PATHWAY',
+    slug: 'pathway',
+    description: 'Implementation methodology for deploying AI in professional settings. PATHWAY provides a step-by-step guide from initial assessment through deployment and ongoing evaluation.',
+    content: '<p>PATHWAY is our implementation methodology that ensures every AI deployment follows a structured, repeatable process. It covers planning, assessment, testing, harmonization, workflow integration, accountability, and year-over-year evaluation.</p>',
+    icon: 'Map',
+  },
+  {
+    title: 'CRAIL',
+    slug: 'crail',
+    description: 'Content Review AI Lifecycle. CRAIL defines how AI-generated content should be reviewed, validated, and maintained throughout its lifecycle to ensure accuracy and ethical compliance.',
+    content: '<p>CRAIL establishes the standards for reviewing and maintaining AI-generated content. It addresses the full lifecycle from creation through archival, ensuring that all AI outputs meet quality, accuracy, and ethical standards before reaching end users.</p>',
+    icon: 'Search',
+  },
+  {
+    title: 'Do No Harm Protocol',
+    slug: 'do-no-harm',
+    description: 'Safety-first approach to AI deployment. Inspired by the medical principle, this protocol establishes safeguards, circuit breakers, and escalation paths to prevent AI from causing harm.',
+    content: '<p>The Do No Harm Protocol is our safety-first framework that ensures every AI agent has built-in safeguards against potential harm. It includes crisis detection, automatic escalation paths, content filtering, and human-in-the-loop requirements for sensitive situations.</p>',
+    icon: 'ShieldCheck',
+  },
+];
+
+const displayFrameworks = frameworks.length > 0 ? frameworks : fallbackFrameworks;
+
+const learnBuildDeploy = [
+  {
+    title: 'Learn',
+    description: 'Understand the ethical foundations, frameworks, and best practices for integrating AI into human-centered work. We start with education so every decision is informed and intentional.',
+    Icon: BookOpen,
+    accent: 'text-filament',
+  },
+  {
+    title: 'Build',
+    description: 'Design and develop AI agents and tools tailored to your specific practice needs. Every build follows our WATT Thinking framework and Do No Harm Protocol to ensure safety and effectiveness.',
+    Icon: Wrench,
+    accent: 'text-clarity-blue',
+  },
+  {
+    title: 'Deploy',
+    description: 'Launch your AI solutions with confidence. We provide ongoing support, monitoring, and iteration to ensure your tools continue serving your clients ethically and effectively.',
+    Icon: Rocket,
+    accent: 'text-filament-hot',
+  },
+];
+---
+<PageLayout title="About" description="Meet the founder of 60 Watts of Clarity and learn about our mission to bring ethical AI to human-centered practice.">
+  <!-- Bio Section -->
+  <section class="section-padding bg-void">
+    <Container>
+      <div data-reveal>
+        <BioSection
+          bio={settings.bio_short}
+          mission={settings.mission}
+          vision={settings.vision}
+        />
+      </div>
+    </Container>
+  </section>
+
+  <!-- Our Journey -->
+  <section class="section-padding bg-void-surface">
+    <Container>
+      <h2
+        class="font-display font-bold text-neutral-100"
+        style="font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);"
+        data-reveal-words
+      >
+        Our Journey
+      </h2>
+      <p class="text-neutral-60 mt-4" style="font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);" data-reveal>
+        The milestones that shaped 60 Watts of Clarity.
+      </p>
+      <div class="mt-12" data-reveal>
+        <Timeline events={timelineEvents} />
+      </div>
+    </Container>
+  </section>
+
+  <!-- Our Approach — full-width framework sections (no card grid) -->
+  <section class="section-padding bg-void">
+    <Container>
+      <h2
+        class="font-display font-bold text-neutral-100"
+        style="font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);"
+        data-reveal-words
+      >
+        Our Approach
+      </h2>
+      <p class="text-neutral-60 mt-4" style="font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);" data-reveal>
+        Ethical structures that guide every AI solution we build.
+      </p>
+
+      <div class="mt-12 space-y-0">
+        {displayFrameworks.map((framework) => (
+          <div
+            id={framework.slug}
+            class="scroll-mt-40 py-10 border-b border-filament/10 last:border-b-0"
+            data-reveal
+          >
+            <h3
+              class="font-display font-bold text-neutral-100"
+              style="font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);"
+            >
+              {framework.title}
+            </h3>
+            <p class="mt-3 text-neutral-60 leading-relaxed max-w-3xl" style="font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);">
+              {framework.description}
+            </p>
+
+            {framework.content && (
+              <details class="mt-4 group">
+                <summary class="cursor-pointer font-display font-semibold text-filament hover:text-filament-hot transition-colors flex items-center gap-2">
+                  <span class="transition-transform duration-200 group-open:rotate-90" aria-hidden="true">&#9654;</span>
+                  Learn more about {framework.title}
+                </summary>
+                <div class="mt-4 pt-4 border-t border-void-surface prose prose-lg prose-invert max-w-none prose-headings:font-display prose-headings:text-neutral-100 prose-a:text-clarity-blue prose-strong:text-neutral-100">
+                  <Fragment set:html={framework.content} />
+                </div>
+              </details>
+            )}
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  <!-- Learn / Build / Deploy — full-width horizontal blocks -->
+  <section class="section-padding bg-void-surface">
+    <Container>
+      <h2
+        class="font-display font-bold text-neutral-100"
+        style="font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);"
+        data-reveal-words
+      >
+        Learn / Build / Deploy
+      </h2>
+      <p class="text-neutral-60 mt-4" style="font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);" data-reveal>
+        Our three-phase approach to ethical AI implementation.
+      </p>
+
+      <div class="mt-14 space-y-0">
+        {learnBuildDeploy.map(({ title, description, Icon, accent }) => (
+          <div
+            class="flex flex-col md:flex-row md:items-start gap-6 py-10 border-b border-neutral-30/10 last:border-b-0"
+            data-reveal
+          >
+            <div class:list={['flex-shrink-0', accent]}>
+              <Icon class="w-10 h-10" />
+            </div>
+            <div>
+              <h3 class:list={['font-display text-xl font-bold mb-3', accent]}>
+                {title}
+              </h3>
+              <p class="text-neutral-60 leading-relaxed max-w-2xl">
+                {description}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+</PageLayout>

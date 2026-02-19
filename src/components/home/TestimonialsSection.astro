@@ -1,0 +1,57 @@
+---
+import Container from '../shared/Container.astro';
+
+interface Testimonial {
+  quote: string;
+  author_name: string;
+  author_title: string;
+  organization: string;
+}
+
+interface Props {
+  testimonials: Testimonial[];
+}
+
+const { testimonials = [] } = Astro.props;
+const featured = testimonials[0];
+---
+
+<section class="relative bg-void-surface overflow-hidden section-padding">
+  <!-- Dual ambient glows -->
+  <div class="absolute inset-0 pointer-events-none">
+    <div style="position:absolute; top:20%; left:20%; width:40%; height:40%; background: radial-gradient(ellipse at center, rgba(245,166,35,0.04) 0%, transparent 70%);"></div>
+    <div style="position:absolute; bottom:20%; right:20%; width:30%; height:30%; background: radial-gradient(ellipse at center, rgba(74,158,255,0.03) 0%, transparent 70%);"></div>
+  </div>
+
+  <Container size="narrow" class="relative z-10 text-center">
+    {featured ? (
+      <div data-reveal>
+        <div class="mb-8">
+          <svg class="w-12 h-12 mx-auto text-filament/30" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4.583 17.321C3.553 16.227 3 15 3 13.011c0-3.5 2.457-6.637 6.03-8.188l.893 1.378c-3.335 1.804-3.987 4.145-4.247 5.621.537-.278 1.24-.375 1.929-.311 1.804.167 3.226 1.648 3.226 3.489a3.5 3.5 0 01-3.5 3.5c-1.073 0-2.099-.49-2.748-1.179zm10 0C13.553 16.227 13 15 13 13.011c0-3.5 2.457-6.637 6.03-8.188l.893 1.378c-3.335 1.804-3.987 4.145-4.247 5.621.537-.278 1.24-.375 1.929-.311 1.804.167 3.226 1.648 3.226 3.489a3.5 3.5 0 01-3.5 3.5c-1.073 0-2.099-.49-2.748-1.179z" />
+          </svg>
+        </div>
+        <blockquote
+          class="font-display font-bold text-neutral-100 text-balance leading-tight"
+          style="font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3rem);"
+        >
+          {featured.quote}
+        </blockquote>
+        <div class="mt-10">
+          <p class="font-display font-semibold text-filament text-lg">
+            {featured.author_name}
+          </p>
+          <p class="text-neutral-60 text-sm mt-1">
+            {featured.author_title}{featured.organization && `, ${featured.organization}`}
+          </p>
+        </div>
+      </div>
+    ) : (
+      <div data-reveal>
+        <p class="text-neutral-60" style="font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);">
+          Testimonials coming soon.
+        </p>
+      </div>
+    )}
+  </Container>
+</section>

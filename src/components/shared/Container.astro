@@ -1,0 +1,27 @@
+---
+interface Props {
+  class?: string;
+  size?: 'default' | 'narrow' | 'wide';
+}
+
+const { class: className, size = 'default' } = Astro.props;
+
+const sizeClasses: Record<string, string> = {
+  default: 'max-w-7xl',
+  narrow: 'max-w-4xl',
+  wide: 'max-w-screen-2xl',
+};
+
+const classes = [
+  'mx-auto',
+  'px-4 sm:px-6 lg:px-8',
+  sizeClasses[size],
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<div class={classes}>
+  <slot />
+</div>

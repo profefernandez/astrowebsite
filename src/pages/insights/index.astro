@@ -1,0 +1,85 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import Container from '../../components/shared/Container.astro';
+import BlogGrid from '../../components/blog/BlogGrid.astro';
+import TagFilter from '../../components/blog/TagFilter.astro';
+import { getBlogPosts, getTags, getAssetURL } from '../../lib/directus';
+
+export const prerender = true;
+
+const posts = await getBlogPosts();
+const tags = await getTags();
+
+// Map posts to include resolved image URLs and flattened tags
+const mappedPosts = posts.map((post) => ({
+  title: post.title,
+  slug: post.slug,
+  excerpt: post.excerpt,
+  published_date: post.published_date,
+  featured_image: post.featured_image ? getAssetURL(post.featured_image) : '',
+  tags: post.tags
+    ? post.tags.map((t) => ({
+        name: t.tags_id.name,
+        slug: t.tags_id.slug,
+      }))
+    : [],
+}));
+
+const [featured, ...remaining] = mappedPosts;
+---
+<PageLayout title="Insights" description="Insights on ethical AI, social work, and human-centered technology.">
+  <section class="section-padding bg-void">
+    <Container>
+      <TagFilter tags={tags} />
+
+      {featured ? (
+        <>
+          {/* Featured post — large section */}
+          <a href={`/insights/${featured.slug}`} class="group block mt-12" data-reveal>
+            <div class="relative overflow-hidden rounded-xl bg-void-surface min-h-[300px] md:min-h-[400px] flex items-end">
+              {featured.featured_image && (
+                <img
+                  src={featured.featured_image}
+                  alt={featured.title}
+                  class="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 transition-opacity duration-500"
+                  loading="lazy"
+                />
+              )}
+              <div class="relative z-10 p-8 md:p-12 w-full">
+                {featured.tags.length > 0 && (
+                  <div class="flex flex-wrap gap-2 mb-3">
+                    {featured.tags.map((tag) => (
+                      <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-filament/20 text-filament">
+                        {tag.name}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <h2 class="font-display text-2xl md:text-3xl font-bold text-neutral-100 max-w-2xl group-hover:text-filament-glow transition-colors duration-300">
+                  {featured.title}
+                </h2>
+                <p class="mt-3 text-neutral-100/70 max-w-xl leading-relaxed text-sm md:text-base">
+                  {featured.excerpt}
+                </p>
+                <time class="mt-3 block text-neutral-60 text-sm">
+                  {new Date(featured.published_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                </time>
+              </div>
+            </div>
+          </a>
+
+          {/* Remaining posts — editorial list */}
+          {remaining.length > 0 && (
+            <div class="mt-10">
+              <BlogGrid posts={remaining} />
+            </div>
+          )}
+        </>
+      ) : (
+        <div class="mt-10">
+          <BlogGrid posts={mappedPosts} />
+        </div>
+      )}
+    </Container>
+  </section>
+</PageLayout>

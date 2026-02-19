@@ -1,0 +1,139 @@
+---
+/**
+ * MobileMenu.astro
+ *
+ * Standalone mobile menu component for 60 Watts of Clarity.
+ * This component is available for use outside the Header if needed.
+ * Note: The Header component includes its own integrated mobile menu
+ * with the same functionality. Use this component if you need a
+ * mobile menu independently of the Header.
+ */
+
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
+  { label: 'Our Work', href: '/work' },
+  { label: 'Insights', href: '/insights' },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname.startsWith(href);
+}
+---
+
+<div
+  id="standalone-mobile-menu"
+  class="fixed inset-0 z-[60] pointer-events-none"
+  aria-hidden="true"
+>
+  <!-- Backdrop -->
+  <div
+    class="standalone-mobile-backdrop absolute inset-0 bg-night-sky/60 backdrop-blur-sm opacity-0 transition-opacity duration-300"
+  ></div>
+
+  <!-- Menu Panel - slides in from right -->
+  <nav
+    class="standalone-mobile-panel absolute top-0 right-0 h-full w-full max-w-sm bg-night-sky border-l border-warm-white/10 shadow-2xl translate-x-full transition-transform duration-300 ease-out"
+    aria-label="Mobile navigation"
+  >
+    <div class="flex flex-col h-full p-6">
+      <!-- Close Button -->
+      <div class="flex justify-end mb-8">
+        <button
+          class="standalone-mobile-close flex items-center justify-center w-10 h-10 rounded-lg text-warm-white/80 hover:text-warm-white hover:bg-warm-white/5 transition-colors"
+          type="button"
+          aria-label="Close navigation menu"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="flex flex-col gap-1 flex-1">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              'px-4 py-3 rounded-lg text-lg font-medium transition-colors',
+              isActive(link.href)
+                ? 'text-filament-amber bg-filament-amber/10'
+                : 'text-warm-white/70 hover:text-warm-white hover:bg-warm-white/5',
+            ]}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))}
+      </div>
+
+      <!-- Book CTA at bottom -->
+      <div class="mt-auto pt-6 border-t border-warm-white/10">
+        <a
+          href="/book"
+          class="block w-full px-6 py-3 rounded-lg text-center text-lg font-display font-semibold bg-filament-amber text-night-sky hover:bg-filament-amber-light hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] transition-all duration-300"
+        >
+          Book a Consultation
+        </a>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<script>
+  function initStandaloneMobileMenu() {
+    const menu = document.getElementById('standalone-mobile-menu');
+    if (!menu) return;
+
+    const backdrop = menu.querySelector('.standalone-mobile-backdrop') as HTMLElement;
+    const panel = menu.querySelector('.standalone-mobile-panel') as HTMLElement;
+    const closeBtn = menu.querySelector('.standalone-mobile-close') as HTMLElement;
+
+    if (!backdrop || !panel || !closeBtn) return;
+
+    function openMenu() {
+      menu!.classList.remove('pointer-events-none');
+      menu!.setAttribute('aria-hidden', 'false');
+      backdrop!.classList.remove('opacity-0');
+      backdrop!.classList.add('opacity-100');
+      panel!.classList.remove('translate-x-full');
+      panel!.classList.add('translate-x-0');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      menu!.classList.add('pointer-events-none');
+      menu!.setAttribute('aria-hidden', 'true');
+      backdrop!.classList.add('opacity-0');
+      backdrop!.classList.remove('opacity-100');
+      panel!.classList.add('translate-x-full');
+      panel!.classList.remove('translate-x-0');
+      document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeMenu);
+    backdrop.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu!.getAttribute('aria-hidden') === 'false') {
+        closeMenu();
+      }
+    });
+
+    // Expose open/close functions globally for external triggers
+    (window as any).__standaloneMobileMenu = { open: openMenu, close: closeMenu };
+  }
+
+  initStandaloneMobileMenu();
+  document.addEventListener('astro:after-swap', initStandaloneMobileMenu);
+</script>

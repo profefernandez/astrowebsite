@@ -1,0 +1,43 @@
+---
+import ProjectCard from './ProjectCard.astro';
+
+interface Project {
+  title: string;
+  slug: string;
+  description: string;
+  category: string;
+  featured_image?: string;
+  technologies?: string[];
+}
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+{projects.length > 0 ? (
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="project-grid">
+    {projects.map((project) => (
+      <ProjectCard
+        title={project.title}
+        slug={project.slug}
+        description={project.description}
+        category={project.category}
+        featured_image={project.featured_image}
+        technologies={project.technologies}
+      />
+    ))}
+  </div>
+) : (
+  <div class="text-center py-20">
+    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-void-surface mb-4">
+      <svg class="w-8 h-8 text-neutral-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+      </svg>
+    </div>
+    <h3 class="font-display text-xl font-semibold text-neutral-100">No projects yet</h3>
+    <p class="mt-2 text-neutral-60">Check back soon — new work is on the way.</p>
+  </div>
+)}

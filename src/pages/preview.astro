@@ -1,0 +1,226 @@
+---
+/**
+ * Directus Live Preview Route
+ *
+ * This page is SERVER-RENDERED (not prerendered) so it can fetch
+ * draft/unpublished content on every request.
+ *
+ * URL format:  /preview?collection=<collection>&id=<item_id>
+ *
+ * Directus preview URL templates (set these in Directus project settings):
+ *   blog_posts:    {YOUR_SITE}/preview?collection=blog_posts&id={id}
+ *   case_studies:  {YOUR_SITE}/preview?collection=case_studies&id={id}
+ *   projects:      {YOUR_SITE}/preview?collection=projects&id={id}
+ *   services:      {YOUR_SITE}/preview?collection=services&id={id}
+ *   frameworks:    {YOUR_SITE}/preview?collection=frameworks&id={id}
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogPostLayout from '../layouts/BlogPostLayout.astro';
+import CaseStudyLayout from '../layouts/CaseStudyLayout.astro';
+import Container from '../components/shared/Container.astro';
+import ResultsBlock from '../components/case-studies/ResultsBlock.astro';
+import TestimonialQuote from '../components/case-studies/TestimonialQuote.astro';
+import { getPreviewItem, getAssetURL } from '../lib/directus';
+import type { BlogPost, CaseStudy, Project, Service, Framework } from '../lib/types';
+import { AlertTriangle, Lightbulb, Zap } from '@lucide/astro';
+
+// NOT prerendered — this runs on every request
+const collection = Astro.url.searchParams.get('collection');
+const id = Astro.url.searchParams.get('id');
+
+if (!collection || !id) {
+  return Astro.redirect('/404');
+}
+
+// Fetch the item (no status filter — shows drafts)
+const item = await getPreviewItem(collection, id);
+
+if (!item) {
+  return Astro.redirect('/404');
+}
+---
+
+{/* Preview banner */}
+<div class="fixed top-0 left-0 right-0 z-[100] bg-filament-hot text-void text-center py-2 px-4 text-sm font-display font-bold tracking-wide">
+  PREVIEW MODE — {collection.replace('_', ' ').toUpperCase()} #{id}
+</div>
+
+{/* ---- Blog Post Preview ---- */}
+{collection === 'blog_posts' && (() => {
+  const post = item as BlogPost;
+  return (
+    <BlogPostLayout
+      title={post.title}
+      excerpt={post.excerpt}
+      featured_image={post.featured_image ? getAssetURL(post.featured_image) : undefined}
+      published_date={post.published_date}
+      ai_disclosure={post.ai_disclosure}
+      tags={post.tags?.map(t => t.tags_id) || []}
+    >
+      <div class="mt-8">
+        <Fragment set:html={post.content} />
+      </div>
+    </BlogPostLayout>
+  );
+})()}
+
+{/* ---- Case Study Preview ---- */}
+{collection === 'case_studies' && (() => {
+  const study = item as CaseStudy;
+  return (
+    <CaseStudyLayout
+      title={study.title}
+      client_name={study.client_name}
+      client_type={study.client_type}
+      featured_image={study.featured_image ? getAssetURL(study.featured_image) : undefined}
+    >
+      <div class="max-w-4xl mx-auto mt-8">
+        <section class="mb-12">
+          <h2 class="font-display font-bold text-neutral-100 mb-4 flex items-center gap-3" style="font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-filament/10 text-filament flex-shrink-0" aria-hidden="true">
+              <AlertTriangle class="w-5 h-5" />
+            </span>
+            The Challenge
+          </h2>
+          <div class="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-a:text-clarity-blue">
+            <Fragment set:html={study.challenge} />
+          </div>
+        </section>
+
+        <section class="mb-12">
+          <h2 class="font-display font-bold text-neutral-100 mb-4 flex items-center gap-3" style="font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-clarity-blue/10 text-clarity-blue flex-shrink-0" aria-hidden="true">
+              <Lightbulb class="w-5 h-5" />
+            </span>
+            Our Approach
+          </h2>
+          <div class="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-a:text-clarity-blue">
+            <Fragment set:html={study.approach} />
+          </div>
+        </section>
+
+        <section class="mb-12">
+          <h2 class="font-display font-bold text-neutral-100 mb-4 flex items-center gap-3" style="font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-filament-hot/10 text-filament-hot flex-shrink-0" aria-hidden="true">
+              <Zap class="w-5 h-5" />
+            </span>
+            The Solution
+          </h2>
+          <div class="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-a:text-clarity-blue">
+            <Fragment set:html={study.solution} />
+          </div>
+        </section>
+
+        {study.results && <ResultsBlock results={study.results} />}
+        {study.testimonial && <TestimonialQuote quote={study.testimonial} client_name={study.client_name} />}
+      </div>
+    </CaseStudyLayout>
+  );
+})()}
+
+{/* ---- Project Preview ---- */}
+{collection === 'projects' && (() => {
+  const project = item as Project;
+  const featuredImage = project.featured_image ? getAssetURL(project.featured_image) : '';
+  return (
+    <BaseLayout title={`Preview: ${project.title}`} description={project.description}>
+      <div class="pt-10"></div>
+      <section class="relative overflow-hidden bg-void py-24 md:py-32">
+        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 50% 50%, rgba(245,166,35,0.06) 0%, transparent 60%);"></div>
+        <Container class="relative z-10">
+          {project.category && (
+            <span class="inline-block px-4 py-1.5 text-sm font-semibold font-display uppercase tracking-wider rounded-full bg-filament/20 text-filament mb-4">
+              {project.category}
+            </span>
+          )}
+          <h1 class="font-display font-bold text-neutral-100 text-balance" style="font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em;">
+            {project.title}
+          </h1>
+        </Container>
+      </section>
+
+      {featuredImage && (
+        <section class="relative -mt-8 mb-12">
+          <Container>
+            <div class="rounded-xl overflow-hidden shadow-2xl">
+              <img src={featuredImage} alt={project.title} class="w-full h-auto object-cover" />
+            </div>
+          </Container>
+        </section>
+      )}
+
+      <section class="py-12 md:py-16">
+        <Container size="narrow">
+          <p class="text-lg text-neutral-60 leading-relaxed">{project.description}</p>
+          {project.technologies && project.technologies.length > 0 && (
+            <div class="mt-10">
+              <h2 class="font-display font-bold text-neutral-100 mb-4" style="font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);">
+                Technologies Used
+              </h2>
+              <div class="flex flex-wrap gap-3">
+                {project.technologies.map((tech) => (
+                  <span class="px-4 py-2 text-sm font-medium bg-void-surface text-neutral-100 rounded-lg border border-neutral-30/20">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </Container>
+      </section>
+    </BaseLayout>
+  );
+})()}
+
+{/* ---- Service Preview ---- */}
+{collection === 'services' && (() => {
+  const service = item as Service;
+  return (
+    <BaseLayout title={`Preview: ${service.title}`} description={service.description}>
+      <div class="pt-10"></div>
+      <section class="section-padding bg-void">
+        <Container size="narrow">
+          <h1 class="font-display font-bold text-neutral-100 mb-6" style="font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);">
+            {service.title}
+          </h1>
+          <p class="text-lg text-neutral-60 leading-relaxed mb-8">{service.description}</p>
+          {service.features && service.features.length > 0 && (
+            <ul class="space-y-3">
+              {service.features.map((feature) => (
+                <li class="flex items-start gap-3 text-neutral-100">
+                  <span class="text-filament mt-1">&#x2713;</span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          )}
+          {service.pricing && (
+            <p class="mt-8 text-2xl font-display font-bold text-filament">{service.pricing}</p>
+          )}
+        </Container>
+      </section>
+    </BaseLayout>
+  );
+})()}
+
+{/* ---- Framework Preview ---- */}
+{collection === 'frameworks' && (() => {
+  const framework = item as Framework;
+  return (
+    <BaseLayout title={`Preview: ${framework.title}`} description={framework.description}>
+      <div class="pt-10"></div>
+      <section class="section-padding bg-void">
+        <Container size="narrow">
+          <h1 class="font-display font-bold text-neutral-100 mb-6" style="font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);">
+            {framework.title}
+          </h1>
+          <p class="text-lg text-neutral-60 leading-relaxed mb-8">{framework.description}</p>
+          <div class="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-a:text-clarity-blue">
+            <Fragment set:html={framework.content} />
+          </div>
+        </Container>
+      </section>
+    </BaseLayout>
+  );
+})()}

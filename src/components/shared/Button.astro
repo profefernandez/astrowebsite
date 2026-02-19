@@ -1,0 +1,49 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'outline';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+  [key: string]: any;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const variantClasses: Record<string, string> = {
+  primary:
+    'bg-filament text-void hover:bg-filament-glow hover:scale-[1.02] hover:shadow-lg',
+  secondary:
+    'bg-clarity-blue text-white hover:bg-clarity-blue hover:scale-[1.02] hover:shadow-lg',
+  outline:
+    'border-2 border-filament text-filament hover:bg-filament hover:text-void',
+};
+
+const sizeClasses: Record<string, string> = {
+  sm: 'px-4 py-2 text-sm',
+  md: 'px-6 py-3 text-base',
+  lg: 'px-8 py-4 text-lg',
+};
+
+const baseClasses =
+  'inline-flex items-center justify-center font-display font-semibold rounded-lg transition-all duration-300 cursor-pointer';
+
+const classes = [baseClasses, variantClasses[variant], sizeClasses[size], className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{href ? (
+  <a href={href} class={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button class={classes} {...rest}>
+    <slot />
+  </button>
+)}

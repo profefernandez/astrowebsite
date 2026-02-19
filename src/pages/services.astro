@@ -1,0 +1,126 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Container from '../components/shared/Container.astro';
+import Button from '../components/shared/Button.astro';
+import { getServices } from '../lib/directus';
+
+export const prerender = true;
+
+const services = await getServices();
+
+// Hardcoded fallback services when CMS has none
+const fallbackServices = [
+  {
+    title: 'Custom AI Agent Development',
+    description: 'We design, build, and deploy AI agents tailored to your practice. From intake assistants to clinical documentation tools, every agent is built with ethical guardrails, our WATT Thinking framework, and your specific workflows in mind.',
+    features: [
+      'Custom-designed AI agents for your practice',
+      'Built on the WATT Thinking ethical framework',
+      'Prompt injection protection and Do No Harm Protocol',
+      'Ongoing support and iteration',
+    ],
+    audience: 'Social workers, therapists, counselors, and helping professionals',
+    pricing: 'Custom pricing based on project scope',
+    cta_text: 'Book a Consultation',
+    cta_link: '/book',
+    icon: 'Bot',
+  },
+  {
+    title: 'SaaS Products',
+    description: 'Ready-to-use AI tools designed for helping professionals. Our products come with ethical guardrails built in, so you can focus on your work while AI handles the heavy lifting.',
+    features: [
+      'AI Faculty Lounge — 7 AI agents for educators ($20/mo)',
+      'Social Worker AI — AI assistant for social work practice ($20/mo)',
+      'Built on Claude 4.5 Sonnet with support for 28+ LLMs',
+      'No-code interface via Launch Lemonade',
+    ],
+    audience: 'Professors, educators, social workers, and students',
+    pricing: 'Starting at $20/mo',
+    cta_text: 'Explore Products',
+    cta_link: '/work',
+    icon: 'Rocket',
+  },
+  {
+    title: 'Workshops & Training',
+    description: 'Hands-on training for implementing AI in your practice. Whether you are a solo practitioner or an organization, our workshops equip you with the knowledge and skills to use AI responsibly and effectively.',
+    features: [
+      'Introduction to AI for helping professionals',
+      'Ethical AI implementation workshops',
+      'WATT Thinking framework training',
+      'Customized organizational training programs',
+    ],
+    audience: 'Organizations, universities, agencies, and individual practitioners',
+    pricing: 'Contact for pricing',
+    cta_text: 'Inquire About Training',
+    cta_link: '/book',
+    icon: 'GraduationCap',
+  },
+];
+
+const displayServices = services.length > 0 ? services : fallbackServices;
+---
+<PageLayout title="Services" description="Ethical AI solutions designed for helping professionals and human-centered organizations.">
+  <section class="section-padding bg-void">
+    <Container>
+      <div class="space-y-24">
+        {displayServices.map((service, index) => (
+          <div
+            class="max-w-3xl"
+            data-reveal
+          >
+            <h2
+              class="font-display font-bold text-neutral-100"
+              style="font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);"
+            >
+              {service.title}
+            </h2>
+
+            <p class="mt-4 text-neutral-60 leading-relaxed" style="font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);">
+              {service.description}
+            </p>
+
+            {/* Features */}
+            {service.features && service.features.length > 0 && (
+              <ul class="mt-6 space-y-2">
+                {service.features.map((feature) => (
+                  <li class="flex items-start gap-3">
+                    <span class="text-filament mt-0.5 flex-shrink-0" aria-hidden="true">&#10003;</span>
+                    <span class="text-neutral-100/80">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* Meta: audience + pricing */}
+            <div class="mt-6 space-y-1">
+              {service.audience && (
+                <p class="text-sm text-neutral-60">
+                  <span class="font-display font-semibold text-neutral-100">Who it's for:</span> {service.audience}
+                </p>
+              )}
+              {service.pricing && (
+                <p class="text-sm text-neutral-60">
+                  <span class="font-display font-semibold text-neutral-100">Pricing:</span> {service.pricing}
+                </p>
+              )}
+            </div>
+
+            {/* CTA */}
+            {service.cta_text && service.cta_link && (
+              <div class="mt-8">
+                <Button href={service.cta_link} variant="primary" size="md">
+                  {service.cta_text}
+                </Button>
+              </div>
+            )}
+
+            {/* Divider between services */}
+            {index < displayServices.length - 1 && (
+              <div class="mt-16 border-b border-filament/10"></div>
+            )}
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+</PageLayout>

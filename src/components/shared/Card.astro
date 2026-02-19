@@ -1,0 +1,23 @@
+---
+interface Props {
+  class?: string;
+  href?: string;
+  [key: string]: any;
+}
+
+const { class: className, href, ...rest } = Astro.props;
+
+const baseClasses = 'glass glass-hover rounded-xl overflow-hidden';
+
+const classes = [baseClasses, className].filter(Boolean).join(' ');
+---
+
+{href ? (
+  <a href={href} class={`block ${classes}`} {...rest}>
+    <slot />
+  </a>
+) : (
+  <div class={classes} {...rest}>
+    <slot />
+  </div>
+)}

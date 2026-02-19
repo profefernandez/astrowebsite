@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/shared/Container.astro';
+import Button from '../components/shared/Button.astro';
+---
+
+<BaseLayout title="Page Not Found" description="The page you're looking for doesn't exist.">
+  <section class="min-h-[70vh] flex items-center justify-center bg-void relative overflow-hidden">
+    <div class="absolute inset-0 gradient-hero opacity-10"></div>
+
+    <Container size="narrow" class="relative z-10 text-center py-20">
+      <span class="text-8xl md:text-9xl font-display font-bold gradient-text select-none" aria-hidden="true">
+        404
+      </span>
+
+      <h1 class="mt-6 font-display text-3xl md:text-4xl font-bold text-neutral-100">
+        Page Not Found
+      </h1>
+
+      <p class="mt-4 text-lg text-neutral-100/70 max-w-md mx-auto">
+        The page you're looking for doesn't exist or has been moved. Let's get you back on track.
+      </p>
+
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <Button href="/" variant="primary" size="lg">
+          Back to Home
+        </Button>
+        <Button href="/book" variant="outline" size="lg">
+          Book a Consultation
+        </Button>
+      </div>
+    </Container>
+  </section>
+</BaseLayout>

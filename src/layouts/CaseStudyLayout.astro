@@ -1,0 +1,93 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Container from '../components/shared/Container.astro';
+
+interface Props {
+  title: string;
+  client_name: string;
+  client_type: string;
+  featured_image?: string;
+}
+
+const { title, client_name, client_type, featured_image } = Astro.props;
+
+const description = `Case study: ${title} for ${client_name} (${client_type})`;
+---
+
+<BaseLayout title={title} description={description} og_image={featured_image}>
+  <!-- Case Study Header -->
+  <section class="relative overflow-hidden bg-void py-24 md:py-32">
+    <!-- Ambient glow -->
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(ellipse at 50% 50%, rgba(245,158,11,0.06) 0%, transparent 60%);"
+    ></div>
+
+    <Container class="relative z-10">
+      <!-- Back Link -->
+      <a
+        href="/work"
+        class="inline-flex items-center gap-2 text-filament hover:text-filament-glow transition-colors mb-8"
+        data-reveal
+      >
+        <span aria-hidden="true">&larr;</span>
+        Back to Our Work
+      </a>
+
+      <!-- Client Info -->
+      <div class="flex flex-wrap items-center gap-3 mb-4" data-reveal>
+        <span class="inline-block px-3 py-1 text-sm font-medium rounded-full bg-clarity-blue/20 text-clarity-blue">
+          {client_type}
+        </span>
+        <span class="text-neutral-100/60 text-sm">
+          {client_name}
+        </span>
+      </div>
+
+      <!-- Title -->
+      <h1
+        class="font-display font-bold text-neutral-100 text-balance"
+        style="font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em;"
+        data-reveal-words
+      >
+        {title}
+      </h1>
+    </Container>
+  </section>
+
+  <!-- Featured Image -->
+  {featured_image && (
+    <section class="relative -mt-8 mb-12">
+      <Container>
+        <div class="rounded-xl overflow-hidden shadow-2xl" data-reveal>
+          <img
+            src={featured_image}
+            alt={`${title} - ${client_name}`}
+            class="w-full h-auto object-cover"
+            loading="eager"
+          />
+        </div>
+      </Container>
+    </section>
+  )}
+
+  <!-- Case Study Content -->
+  <section class="py-12 md:py-16">
+    <Container>
+      <slot />
+    </Container>
+  </section>
+
+  <!-- Bottom Navigation -->
+  <section class="pb-16">
+    <Container>
+      <a
+        href="/work"
+        class="inline-flex items-center gap-2 text-filament hover:text-filament-glow font-display font-semibold transition-colors"
+      >
+        <span aria-hidden="true">&larr;</span>
+        Back to Our Work
+      </a>
+    </Container>
+  </section>
+</BaseLayout>

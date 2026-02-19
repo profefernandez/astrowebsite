@@ -1,0 +1,43 @@
+---
+import Container from '../shared/Container.astro';
+import ParticleField from '../3d/ParticleField.astro';
+---
+
+<section class="relative min-h-[80vh] flex items-center bg-void overflow-hidden">
+  <!-- Particle field — full glow -->
+  <ParticleField particleCount={80} color="#F5A623" />
+
+  <!-- Strong ambient glow -->
+  <div
+    class="absolute inset-0 pointer-events-none z-[1]"
+    style="background: radial-gradient(ellipse at 50% 50%, rgba(245,166,35,0.1) 0%, transparent 55%);"
+  ></div>
+
+  <Container size="narrow" class="relative z-10 text-center py-28 md:py-36">
+    <h2
+      class="font-display font-bold text-neutral-100 text-balance"
+      style="font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em;"
+      data-reveal-words
+    >
+      Ready to Illuminate Your Practice?
+    </h2>
+
+    <p
+      class="mt-8 text-neutral-60 max-w-2xl mx-auto text-balance"
+      style="font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.6;"
+      data-reveal
+    >
+      Book a consultation to explore how ethical AI can transform your work.
+      The first step toward clarity starts here.
+    </p>
+
+    <div class="mt-14" data-reveal>
+      <a
+        href="/book"
+        class="inline-flex items-center justify-center font-display font-semibold rounded-xl transition-all duration-300 cursor-pointer bg-filament text-void hover:bg-filament-glow hover:scale-[1.03] animate-pulse-glow px-10 py-5 text-lg tracking-wide"
+      >
+        Book a Consultation
+      </a>
+    </div>
+  </Container>
+</section>

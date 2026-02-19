@@ -1,0 +1,84 @@
+---
+import Container from '../shared/Container.astro';
+
+const wattCards = [
+  {
+    letter: 'W',
+    title: 'Why',
+    description: 'Start with purpose. Every AI implementation begins with understanding the human need it serves.',
+    gradient: 'from-filament/20 to-filament-hot/10',
+  },
+  {
+    letter: 'A',
+    title: 'Assess',
+    description: 'Evaluate readiness, risks, and ethical implications before building. Measure twice, deploy once.',
+    gradient: 'from-filament-hot/20 to-clarity-blue/10',
+  },
+  {
+    letter: 'T',
+    title: 'Transform',
+    description: 'Build and implement with clinical precision. Ethical guardrails baked into every layer.',
+    gradient: 'from-clarity-blue/20 to-filament/10',
+  },
+  {
+    letter: 'T',
+    title: 'Track',
+    description: 'Monitor outcomes, gather feedback, iterate. AI should improve with the humans it serves.',
+    gradient: 'from-filament/20 to-clarity-blue/10',
+  },
+];
+---
+
+<section class="relative bg-void-surface overflow-hidden section-padding">
+  <!-- Subtle ambient glow -->
+  <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse at 30% 50%, rgba(245,166,35,0.04) 0%, transparent 50%);"></div>
+
+  <Container size="default" class="relative z-10">
+    <div class="text-center mb-20">
+      <p class="text-filament font-mono text-sm tracking-widest uppercase mb-6" data-reveal>
+        The Framework
+      </p>
+      <h2
+        class="font-display font-bold text-neutral-100 text-balance"
+        style="font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em;"
+        data-reveal-words
+      >
+        WATT Thinking
+      </h2>
+      <p class="mt-6 text-neutral-60 max-w-2xl mx-auto" style="font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem);" data-reveal>
+        A structured approach to ethical AI implementation, designed by a social worker for helping professionals.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {wattCards.map((card) => (
+        <div
+          class="group glass glass-hover rounded-2xl p-8 md:p-10 relative overflow-hidden"
+          data-reveal
+        >
+          <!-- Letter accent -->
+          <span
+            class="absolute -top-4 -right-2 font-display font-bold text-filament/5 select-none"
+            style="font-size: 10rem; line-height: 1;"
+          >
+            {card.letter}
+          </span>
+
+          <div class="relative z-10">
+            <div class="flex items-center gap-4 mb-5">
+              <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-filament/10 text-filament font-display font-bold text-xl">
+                {card.letter}
+              </span>
+              <h3 class="font-display font-bold text-neutral-100 text-xl">
+                {card.title}
+              </h3>
+            </div>
+            <p class="text-neutral-60 leading-relaxed">
+              {card.description}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </Container>
+</section>

@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
+import Container from '../../components/shared/Container.astro';
+import Button from '../../components/shared/Button.astro';
+import ResultsBlock from '../../components/case-studies/ResultsBlock.astro';
+import TestimonialQuote from '../../components/case-studies/TestimonialQuote.astro';
+import { getCaseStudies, getProjects, getAssetURL } from '../../lib/directus';
+import type { CaseStudy, Project } from '../../lib/types';
+import { AlertTriangle, Lightbulb, Zap } from '@lucide/astro';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const [caseStudies, projects] = await Promise.all([getCaseStudies(), getProjects()]);
+
+  const caseStudyPaths = caseStudies.map((study) => ({
+    params: { slug: study.slug },
+    props: { type: 'case-study' as const, study, project: null },
+  }));
+
+  const projectPaths = projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { type: 'project' as const, study: null, project },
+  }));
+
+  return [...caseStudyPaths, ...projectPaths];
+}
+
+interface Props {
+  type: 'case-study' | 'project';
+  study: CaseStudy | null;
+  project: Project | null;
+}
+
+const { type, study, project } = Astro.props;
+---
+
+{type === 'case-study' && study && (
+  <CaseStudyLayout
+    title={study.title}
+    client_name={study.client_name}
+    client_type={study.client_type}
+    featured_image={study.featured_image ? getAssetURL(study.featured_image) : undefined}
+  >
+    <div class="max-w-4xl mx-auto">
+      <!-- Challenge -->
+      <section class="mb-12" data-reveal>
+        <h2
+          class="font-display font-bold text-neutral-100 mb-4 flex items-center gap-3"
+          style="font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);"
+        >
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-filament/10 text-filament flex-shrink-0" aria-hidden="true">
+            <AlertTriangle class="w-5 h-5" />
+          </span>
+          The Challenge
+        </h2>
+        <div class="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-a:text-clarity-blue">
+          <Fragment set:html={study.challenge} />
+        </div>
+      </section>
+
+      <!-- Approach -->
+      <section class="mb-12" data-reveal>
+        <h2
+          class="font-display font-bold text-neutral-100 mb-4 flex items-center gap-3"
+          style="font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);"
+        >
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-clarity-blue/10 text-clarity-blue flex-shrink-0" aria-hidden="true">
+            <Lightbulb class="w-5 h-5" />
+          </span>
+          Our Approach
+        </h2>
+        <div class="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-a:text-clarity-blue">
+          <Fragment set:html={study.approach} />
+        </div>
+      </section>
+
+      <!-- Solution -->
+      <section class="mb-12" data-reveal>
+        <h2
+          class="font-display font-bold text-neutral-100 mb-4 flex items-center gap-3"
+          style="font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);"
+        >
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-filament-hot/10 text-filament-hot flex-shrink-0" aria-hidden="true">
+            <Zap class="w-5 h-5" />
+          </span>
+          The Solution
+        </h2>
+        <div class="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-a:text-clarity-blue">
+          <Fragment set:html={study.solution} />
+        </div>
+      </section>
+
+      <!-- Results -->
+      {study.results && (
+        <div data-reveal>
+          <ResultsBlock results={study.results} />
+        </div>
+      )}
+
+      <!-- Testimonial -->
+      {study.testimonial && (
+        <div data-reveal>
+          <TestimonialQuote quote={study.testimonial} client_name={study.client_name} />
+        </div>
+      )}
+    </div>
+  </CaseStudyLayout>
+)}
+
+{type === 'project' && project && (() => {
+  const featuredImage = project.featured_image ? getAssetURL(project.featured_image) : '';
+  return (
+    <BaseLayout title={project.title} description={project.description}>
+      <!-- Project Hero -->
+      <section class="relative overflow-hidden bg-void py-24 md:py-32">
+        <!-- Ambient glow -->
+        <div
+          class="absolute inset-0 pointer-events-none"
+          style="background: radial-gradient(ellipse at 50% 50%, rgba(245,166,35,0.06) 0%, transparent 60%);"
+        ></div>
+
+        <Container class="relative z-10">
+          <a
+            href="/work"
+            class="inline-flex items-center gap-2 text-filament hover:text-filament-glow transition-colors mb-8"
+            data-reveal
+          >
+            <span aria-hidden="true">&larr;</span>
+            Back to Our Work
+          </a>
+
+          {project.category && (
+            <span class="inline-block px-4 py-1.5 text-sm font-semibold font-display uppercase tracking-wider rounded-full bg-filament/20 text-filament mb-4" data-reveal>
+              {project.category}
+            </span>
+          )}
+
+          <h1
+            class="font-display font-bold text-neutral-100 text-balance"
+            style="font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em;"
+            data-reveal-words
+          >
+            {project.title}
+          </h1>
+        </Container>
+      </section>
+
+      {featuredImage && (
+        <section class="relative -mt-8 mb-12">
+          <Container>
+            <div class="rounded-xl overflow-hidden shadow-2xl" data-reveal>
+              <img
+                src={featuredImage}
+                alt={project.title}
+                class="w-full h-auto object-cover"
+                loading="eager"
+              />
+            </div>
+          </Container>
+        </section>
+      )}
+
+      <section class="py-12 md:py-16">
+        <Container size="narrow">
+          <div class="prose prose-lg prose-invert max-w-none prose-headings:font-display prose-headings:text-neutral-100 prose-a:text-clarity-blue" data-reveal>
+            <p class="text-lg text-neutral-60 leading-relaxed">{project.description}</p>
+          </div>
+
+          {project.technologies && project.technologies.length > 0 && (
+            <div class="mt-10" data-reveal>
+              <h2
+                class="font-display font-bold text-neutral-100 mb-4"
+                style="font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);"
+              >
+                Technologies Used
+              </h2>
+              <div class="flex flex-wrap gap-3">
+                {project.technologies.map((tech) => (
+                  <span class="px-4 py-2 text-sm font-medium bg-void-surface text-neutral-100 rounded-lg border border-neutral-30/20">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {project.external_link && (
+            <div class="mt-10" data-reveal>
+              <Button href={project.external_link} variant="primary" size="lg">
+                View Live Project &rarr;
+              </Button>
+            </div>
+          )}
+        </Container>
+      </section>
+
+      <section class="pb-16">
+        <Container size="narrow">
+          <a
+            href="/work"
+            class="inline-flex items-center gap-2 text-filament hover:text-filament-glow font-display font-semibold transition-colors"
+          >
+            <span aria-hidden="true">&larr;</span>
+            Back to Our Work
+          </a>
+        </Container>
+      </section>
+    </BaseLayout>
+  );
+})()}

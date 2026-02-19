@@ -1,0 +1,75 @@
+---
+interface Props {
+  class?: string;
+  particleCount?: number;
+  color?: string;
+}
+
+const { class: className, particleCount = 120, color = '#F5A623' } = Astro.props;
+---
+
+<div
+  class:list={['particle-field-container', className]}
+  data-particle-field
+  data-particle-count={particleCount}
+  data-particle-color={color}
+>
+  <!-- Three.js canvas injected here by script -->
+</div>
+
+<style>
+  .particle-field-container {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .particle-field-container :global(canvas) {
+    pointer-events: auto;
+  }
+</style>
+
+<script>
+  async function initParticleFields() {
+    // Desktop only
+    if (window.innerWidth < 768) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const { ParticleField } = await import('../../scripts/particle-field');
+
+    document.querySelectorAll('[data-particle-field]').forEach((el) => {
+      const container = el as HTMLElement;
+      // Skip if already initialized
+      if (container.querySelector('canvas')) return;
+
+      const count = parseInt(container.dataset.particleCount || '120');
+      const colorHex = container.dataset.particleColor || '#F5A623';
+      const color = parseInt(colorHex.replace('#', ''), 16);
+
+      new ParticleField({
+        container,
+        particleCount: count,
+        color,
+      });
+    });
+  }
+
+  // Use Intersection Observer to lazy-load
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          initParticleFields();
+          observer.disconnect();
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+
+  document.querySelectorAll('[data-particle-field]').forEach((el) => {
+    observer.observe(el);
+  });
+
+  document.addEventListener('astro:after-swap', initParticleFields);
+</script>

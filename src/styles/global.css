@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+/* === 60 Watts Design Tokens === */
+@theme {
+  /* Void — primary dark backgrounds */
+  --color-void: #050510;
+  --color-void-surface: #0C0C1E;
+  --color-void-elevated: #14142B;
+
+  /* Filament — signature amber accent */
+  --color-filament: #F5A623;
+  --color-filament-glow: #FFD580;
+  --color-filament-hot: #FF8C00;
+
+  /* Neutrals — text hierarchy on dark */
+  --color-neutral-100: #F8F8FC;
+  --color-neutral-60: #9696A8;
+  --color-neutral-30: #4A4A5E;
+
+  /* Clarity Blue — trust/links accent */
+  --color-clarity-blue: #4A9EFF;
+  --color-clarity-blue-dark: #2563EB;
+
+  /* Legacy aliases for gradual migration */
+  --color-night-sky: #050510;
+  --color-night-sky-light: #0C0C1E;
+  --color-night-sky-lighter: #14142B;
+  --color-warm-white: #F8F8FC;
+  --color-warm-white-dark: #E8E8F0;
+  --color-warm-gray: #9696A8;
+  --color-warm-gray-light: #4A4A5E;
+  --color-filament-amber: #F5A623;
+  --color-filament-amber-light: #FFD580;
+  --color-filament-amber-dark: #FF8C00;
+  --color-sunrise-orange: #FF8C00;
+  --color-sunrise-orange-light: #FFD580;
+  --color-trust-blue: #4A9EFF;
+  --color-trust-blue-light: #4A9EFF;
+  --color-trust-blue-dark: #2563EB;
+
+  /* Typography */
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* === Base Styles === */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    color: var(--color-neutral-100);
+    background-color: var(--color-void);
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  /* Scroll-reveal base: elements start invisible, GSAP animates them in */
+  [data-reveal],
+  [data-reveal-words] {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  /* Respect reduced motion — make elements visible immediately */
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal],
+    [data-reveal-words] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* === Utilities === */
+@utility glow-ambient {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse at center, rgba(245, 166, 35, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+@utility glow-hover {
+  transition: box-shadow 0.3s ease;
+  &:hover {
+    box-shadow: 0 0 30px rgba(245, 166, 35, 0.2);
+  }
+}
+
+@utility glass {
+  background: rgba(12, 12, 30, 0.6);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(248, 248, 252, 0.06);
+}
+
+@utility glass-hover {
+  transition: all 0.3s ease;
+  &:hover {
+    background: rgba(20, 20, 43, 0.8);
+    border-color: rgba(245, 166, 35, 0.15);
+    box-shadow: 0 0 40px rgba(245, 166, 35, 0.08);
+  }
+}
+
+@utility gradient-text {
+  background: linear-gradient(135deg, var(--color-filament), var(--color-filament-hot));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility section-padding {
+  padding-top: clamp(6rem, 4rem + 8vw, 10rem);
+  padding-bottom: clamp(6rem, 4rem + 8vw, 10rem);
+}
+
+/* === Mobile Fallbacks (no WebGL) === */
+@media (max-width: 767px) {
+  .particle-field-container {
+    display: none !important;
+  }
+}
+
+/* Ambient gradient fallback for mobile hero */
+@utility mobile-hero-glow {
+  @media (max-width: 767px) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 40%, rgba(245, 166, 35, 0.08) 0%, transparent 65%),
+                  radial-gradient(ellipse at 30% 70%, rgba(74, 158, 255, 0.04) 0%, transparent 50%);
+      pointer-events: none;
+    }
+  }
+}

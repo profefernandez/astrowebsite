@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/shared/Container.astro';
+import SectionHeading from '../components/shared/SectionHeading.astro';
+import ChatbotEmbed from '../components/booking/ChatbotEmbed.astro';
+import BookingCTA from '../components/booking/BookingCTA.astro';
+import { getSiteSettings } from '../lib/directus';
+
+export const prerender = true;
+
+const settings = await getSiteSettings();
+---
+<BaseLayout title="Book a Consultation" description="Schedule a consultation to explore how ethical AI can transform your practice.">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-void py-20 md:py-28">
+    <div class="absolute inset-0 gradient-hero opacity-10"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-void/80"></div>
+
+    <Container size="narrow" class="relative z-10 text-center">
+      <h1 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-neutral-100 text-balance">
+        Let's Talk
+      </h1>
+      <p class="mt-6 text-lg md:text-xl text-neutral-100/80 max-w-2xl mx-auto text-balance">
+        Whether you have a question about our services, want to explore a custom AI solution, or just want to
+        learn more about ethical AI for your practice — we are here to help.
+      </p>
+    </Container>
+  </section>
+
+  <!-- Chatbot Section -->
+  <section class="section-padding bg-void">
+    <Container size="narrow">
+      <SectionHeading
+        title="Chat With Us"
+        subtitle="Start a conversation with our AI assistant to get quick answers, or scroll down to book a live consultation."
+      />
+      <div class="mt-10">
+        <ChatbotEmbed embedCode={settings.chatbot_embed_code} mode="inline" />
+      </div>
+    </Container>
+  </section>
+
+  <!-- Booking CTA Fallback -->
+  <section class="section-padding bg-void-surface">
+    <Container size="narrow">
+      <BookingCTA />
+    </Container>
+  </section>
+</BaseLayout>

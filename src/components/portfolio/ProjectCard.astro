@@ -1,0 +1,75 @@
+---
+interface Props {
+  title: string;
+  slug: string;
+  description: string;
+  category: string;
+  featured_image?: string;
+  technologies?: string[];
+}
+
+const {
+  title,
+  slug,
+  description,
+  category,
+  featured_image,
+  technologies = [],
+} = Astro.props;
+---
+
+<a
+  href={`/work/${slug}`}
+  class="block glass glass-hover rounded-xl overflow-hidden group"
+  data-category={category}
+>
+  {/* Image or gradient placeholder */}
+  <div class="relative aspect-video overflow-hidden">
+    {featured_image ? (
+      <img
+        src={featured_image}
+        alt={title}
+        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        loading="lazy"
+      />
+    ) : (
+      <div class="w-full h-full bg-gradient-to-br from-filament via-filament-hot to-clarity-blue" />
+    )}
+
+    {/* Category badge */}
+    <span class="absolute top-3 left-3 px-3 py-1 text-xs font-semibold font-display uppercase tracking-wider bg-void/80 text-filament rounded-full backdrop-blur-sm">
+      {category}
+    </span>
+  </div>
+
+  {/* Card body */}
+  <div class="p-5">
+    <h3 class="font-display text-lg font-bold text-neutral-100 group-hover:text-filament transition-colors duration-300">
+      {title}
+    </h3>
+
+    <p class="mt-2 text-sm text-neutral-60 leading-relaxed line-clamp-2">
+      {description}
+    </p>
+
+    {/* Technology tags */}
+    {technologies.length > 0 && (
+      <div class="mt-4 flex flex-wrap gap-2">
+        {technologies.map((tech) => (
+          <span class="px-2 py-0.5 text-xs font-medium bg-void-surface text-neutral-60 rounded-md border border-neutral-30/20">
+            {tech}
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+</a>
+
+<style>
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

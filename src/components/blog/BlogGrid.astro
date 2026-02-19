@@ -1,0 +1,40 @@
+---
+import BlogCard from './BlogCard.astro';
+
+interface Props {
+  posts: {
+    title: string;
+    slug: string;
+    excerpt: string;
+    published_date: string;
+    featured_image: string;
+    tags: { name: string; slug: string }[];
+  }[];
+}
+
+const { posts } = Astro.props;
+---
+
+{posts && posts.length > 0 ? (
+  <div class="flex flex-col">
+    {posts.map((post) => (
+      <BlogCard
+        title={post.title}
+        slug={post.slug}
+        excerpt={post.excerpt}
+        published_date={post.published_date}
+        featured_image={post.featured_image}
+        tags={post.tags}
+      />
+    ))}
+  </div>
+) : (
+  <div class="text-center py-20" data-reveal>
+    <h3 class="font-display text-xl font-bold text-neutral-100 mb-2">
+      No posts yet.
+    </h3>
+    <p class="text-neutral-60">
+      Check back soon!
+    </p>
+  </div>
+)}

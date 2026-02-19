@@ -1,0 +1,17 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const wrapperClasses = ['flex items-center gap-4 my-12', className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<div class={wrapperClasses} role="separator">
+  <div class="flex-1 h-px bg-filament/30"></div>
+  <span class="w-3 h-3 rounded-full bg-filament animate-flicker select-none flex-shrink-0" aria-hidden="true"></span>
+  <div class="flex-1 h-px bg-filament/30"></div>
+</div>

@@ -1,0 +1,40 @@
+---
+interface Props {
+  quote: string;
+  author_name: string;
+  author_title: string;
+  organization: string;
+}
+
+const { quote, author_name, author_title, organization } = Astro.props;
+---
+
+<blockquote class="bg-void-surface rounded-xl p-8 md:p-10 relative">
+  {/* Decorative quotation mark */}
+  <span
+    class="absolute top-4 left-6 text-6xl font-display leading-none text-filament select-none pointer-events-none"
+    aria-hidden="true"
+  >
+    &ldquo;
+  </span>
+
+  {/* Quote text */}
+  <p class="relative text-lg md:text-xl italic text-neutral-100 leading-relaxed pt-8 md:pt-6">
+    {quote}
+  </p>
+
+  {/* Author attribution */}
+  <footer class="mt-6 flex items-center gap-3">
+    <div class="w-10 h-0.5 bg-filament rounded-full" />
+    <div>
+      <cite class="not-italic">
+        <span class="block font-display font-bold text-neutral-100">
+          {author_name}
+        </span>
+        <span class="block text-sm text-neutral-60 mt-0.5">
+          {author_title}, {organization}
+        </span>
+      </cite>
+    </div>
+  </footer>
+</blockquote>

@@ -1,0 +1,72 @@
+---
+import { Lightbulb, FileText, Map, Search, ShieldCheck, Brain, BookOpen, Zap } from '@lucide/astro';
+
+interface Props {
+  title: string;
+  slug: string;
+  summary: string;
+  icon: string;
+}
+
+const { title, slug, summary, icon } = Astro.props;
+
+// Map icon names to Lucide components
+const iconMap: Record<string, any> = {
+  Lightbulb,
+  FileText,
+  Map,
+  Search,
+  ShieldCheck,
+  Brain,
+  BookOpen,
+  Zap,
+};
+
+const IconComponent = iconMap[icon] || Lightbulb;
+---
+
+<a href={`/about#${slug}`} class="group block h-full">
+  <article class="glow-card glass glass-hover rounded-xl p-6 h-full flex flex-col transition-all duration-300">
+    <!-- Icon -->
+    <div class="mb-4 text-filament" aria-hidden="true">
+      <IconComponent class="w-9 h-9" />
+    </div>
+
+    <!-- Title -->
+    <h3 class="text-lg font-bold font-display text-neutral-100 group-hover:text-filament transition-colors duration-200 mb-3">
+      {title}
+    </h3>
+
+    <!-- Summary -->
+    <p class="text-neutral-60 font-body text-sm leading-relaxed flex-grow mb-4">
+      {summary}
+    </p>
+
+    <!-- Learn More Link -->
+    <span class="inline-flex items-center text-sm font-medium font-body text-filament group-hover:text-filament-hot transition-colors duration-200">
+      Learn More
+      <span class="ml-1 group-hover:translate-x-1 transition-transform duration-200" aria-hidden="true">&rarr;</span>
+    </span>
+  </article>
+</a>
+
+<style>
+  .glow-card {
+    position: relative;
+  }
+
+  .glow-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, #F5A623, #FF8C00, #4A9EFF);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.3s ease;
+  }
+
+  .group:hover .glow-card::before {
+    opacity: 0.6;
+  }
+</style>

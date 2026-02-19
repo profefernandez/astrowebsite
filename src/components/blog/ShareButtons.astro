@@ -1,0 +1,137 @@
+---
+import { Link } from '@lucide/astro';
+
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+
+const encodedTitle = encodeURIComponent(title);
+const encodedUrl = encodeURIComponent(url);
+
+const twitterUrl = `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
+const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+---
+
+<div class="flex items-center gap-3 flex-wrap">
+  <span class="text-sm text-neutral-60 font-body mr-1">Share:</span>
+
+  <!-- Twitter/X -->
+  <a
+    href={twitterUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="share-pill"
+    aria-label="Share on X (Twitter)"
+  >
+    <span class="text-base leading-none" aria-hidden="true">&#120143;</span>
+    <span class="sr-only">Share on X</span>
+  </a>
+
+  <!-- LinkedIn -->
+  <a
+    href={linkedinUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="share-pill"
+    aria-label="Share on LinkedIn"
+  >
+    <span class="font-bold text-sm leading-none" aria-hidden="true">in</span>
+    <span class="sr-only">Share on LinkedIn</span>
+  </a>
+
+  <!-- Copy Link -->
+  <button
+    type="button"
+    class="share-pill copy-link-btn"
+    data-url={url}
+    aria-label="Copy link to clipboard"
+  >
+    <span class="copy-icon leading-none" aria-hidden="true"><Link class="w-4 h-4" /></span>
+    <span class="copy-text text-xs font-medium hidden">Copied!</span>
+  </button>
+</div>
+
+<style>
+  .share-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--color-neutral-100, #F8F5F0);
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+  }
+
+  .share-pill:hover {
+    background-color: rgba(245, 166, 35, 0.2);
+    color: var(--color-neutral-100, #F8F5F0);
+  }
+
+  .share-pill:active {
+    transform: scale(0.95);
+  }
+
+  .font-body {
+    font-family: 'Inter', sans-serif;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const copyButtons = document.querySelectorAll('.copy-link-btn');
+
+    copyButtons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const url = btn.getAttribute('data-url');
+        if (!url) return;
+
+        try {
+          await navigator.clipboard.writeText(url);
+
+          const icon = btn.querySelector('.copy-icon') as HTMLElement;
+          const text = btn.querySelector('.copy-text') as HTMLElement;
+
+          if (icon && text) {
+            icon.classList.add('hidden');
+            text.classList.remove('hidden');
+
+            setTimeout(() => {
+              icon.classList.remove('hidden');
+              text.classList.add('hidden');
+            }, 2000);
+          }
+        } catch (err) {
+          // Fallback: create a temporary input
+          const input = document.createElement('input');
+          input.value = url;
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          document.body.removeChild(input);
+        }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,58 @@
+---
+import Container from '../shared/Container.astro';
+import ParticleField from '../3d/ParticleField.astro';
+
+interface Props {
+  title: string;
+  subtitle: string;
+  cta_text: string;
+  cta_link: string;
+}
+
+const { title, subtitle, cta_text, cta_link } = Astro.props;
+---
+
+<section class="relative min-h-screen flex items-center bg-void overflow-hidden">
+  <!-- 3D Particle Background -->
+  <ParticleField particleCount={150} color="#F5A623" />
+
+  <!-- Ambient gradient overlay -->
+  <div
+    class="absolute inset-0 pointer-events-none z-[1]"
+    style="background: radial-gradient(ellipse at 50% 40%, rgba(245,166,35,0.06) 0%, transparent 60%);"
+  ></div>
+
+  <Container size="default" class="relative z-10 text-center py-28 md:py-36">
+    <h1
+      class="font-display font-bold text-neutral-100 text-balance"
+      style="font-size: clamp(3.5rem, 2rem + 6vw, 7rem); line-height: 1.02; letter-spacing: -0.04em;"
+      data-reveal-words
+    >
+      {title}
+    </h1>
+
+    <p
+      class="mt-10 text-neutral-60 max-w-3xl mx-auto text-balance"
+      style="font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem); line-height: 1.6;"
+      data-reveal
+    >
+      {subtitle}
+    </p>
+
+    <div class="mt-14" data-reveal>
+      <a
+        href={cta_link}
+        class="inline-flex items-center justify-center font-display font-semibold rounded-xl transition-all duration-300 cursor-pointer bg-filament text-void hover:bg-filament-glow hover:scale-[1.03] animate-pulse-glow px-10 py-5 text-lg tracking-wide"
+      >
+        {cta_text}
+      </a>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-float" data-reveal>
+      <div class="w-6 h-10 rounded-full border-2 border-neutral-30 flex justify-center pt-2">
+        <div class="w-1 h-2 bg-filament rounded-full"></div>
+      </div>
+    </div>
+  </Container>
+</section>

@@ -1,0 +1,49 @@
+---
+interface Props {
+  tags: { name: string; slug: string }[];
+  activeTag?: string;
+}
+
+const { tags, activeTag } = Astro.props;
+
+const isAllActive = !activeTag;
+---
+
+<nav aria-label="Filter by tag" class="flex flex-wrap gap-2 items-center">
+  <!-- "All" Link -->
+  <a
+    href="/insights"
+    class:list={[
+      'inline-block px-4 py-2 rounded-full text-sm font-medium font-body transition-colors duration-200',
+      isAllActive
+        ? 'bg-filament text-void shadow-sm'
+        : 'bg-neutral-100/10 text-neutral-100 hover:bg-filament/20',
+    ]}
+  >
+    All
+  </a>
+
+  <!-- Tag Links -->
+  {tags.map((tag) => {
+    const isActive = activeTag === tag.slug;
+    return (
+      <a
+        href={`/insights/tag/${tag.slug}`}
+        class:list={[
+          'inline-block px-4 py-2 rounded-full text-sm font-medium font-body transition-colors duration-200',
+          isActive
+            ? 'bg-filament text-void shadow-sm'
+            : 'bg-neutral-100/10 text-neutral-100 hover:bg-filament/20',
+        ]}
+      >
+        {tag.name}
+      </a>
+    );
+  })}
+</nav>
+
+<style>
+  .font-body {
+    font-family: 'Inter', sans-serif;
+  }
+</style>

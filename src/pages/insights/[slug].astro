@@ -1,0 +1,50 @@
+---
+import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
+import Container from '../../components/shared/Container.astro';
+import ShareButtons from '../../components/blog/ShareButtons.astro';
+import { getBlogPosts, getAssetURL } from '../../lib/directus';
+import type { BlogPost } from '../../lib/types';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const posts = await getBlogPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+
+// Flatten tag relations for the layout
+const tags = post.tags
+  ? post.tags.map((t) => ({
+      name: t.tags_id.name,
+      slug: t.tags_id.slug,
+    }))
+  : [];
+
+const featuredImage = post.featured_image ? getAssetURL(post.featured_image) : undefined;
+const currentURL = Astro.url.href;
+---
+<BlogPostLayout
+  title={post.title}
+  description={post.excerpt}
+  published_date={post.published_date}
+  tags={tags}
+  featured_image={featuredImage}
+  ai_disclosure={post.ai_disclosure}
+>
+  <!-- Post Content -->
+  <Fragment set:html={post.content} />
+
+  <!-- Share Buttons -->
+  <div class="mt-12 pt-8 border-t border-void-surface">
+    <ShareButtons title={post.title} url={currentURL} />
+  </div>
+</BlogPostLayout>

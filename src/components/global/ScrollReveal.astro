@@ -1,0 +1,101 @@
+<!-- ScrollReveal: GSAP-powered scroll animations -->
+<!-- Finds [data-reveal] elements and fades them in -->
+<!-- Finds [data-reveal-words] elements and does word-by-word amber reveal -->
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  function initScrollReveal() {
+    // Respect prefers-reduced-motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      // Make everything visible immediately
+      document.querySelectorAll('[data-reveal], [data-reveal-words]').forEach((el) => {
+        (el as HTMLElement).style.opacity = '1';
+        (el as HTMLElement).style.transform = 'none';
+      });
+      return;
+    }
+
+    // Kill old ScrollTriggers (for view transitions / SPA nav)
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+
+    // --- Standard reveal: fade up ---
+    document.querySelectorAll('[data-reveal]').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            once: true,
+          },
+        }
+      );
+    });
+
+    // --- Word-by-word reveal (signature element) ---
+    document.querySelectorAll('[data-reveal-words]').forEach((el) => {
+      const htmlEl = el as HTMLElement;
+      const text = htmlEl.textContent || '';
+      if (!text.trim()) return;
+
+      // Split into words, wrap each in a span
+      const words = text.split(/\s+/).filter(Boolean);
+      htmlEl.innerHTML = words
+        .map((word) => `<span class="reveal-word" style="opacity:0;display:inline-block">${word}</span>`)
+        .join(' ');
+
+      // Reset parent visibility (CSS hides it via data-reveal-words)
+      htmlEl.style.opacity = '1';
+      htmlEl.style.transform = 'none';
+
+      const wordSpans = htmlEl.querySelectorAll('.reveal-word');
+
+      gsap.fromTo(
+        wordSpans,
+        { opacity: 0, y: 12 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          stagger: 0.06,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: htmlEl,
+            start: 'top 85%',
+            once: true,
+          },
+          onStart: function () {
+            // Amber flash on each word as it appears
+            wordSpans.forEach((span, i) => {
+              gsap.fromTo(
+                span,
+                { color: '#F5A623' },
+                {
+                  color: 'inherit',
+                  duration: 0.6,
+                  delay: i * 0.06,
+                  ease: 'power1.out',
+                }
+              );
+            });
+          },
+        }
+      );
+    });
+  }
+
+  // Run on initial load
+  initScrollReveal();
+
+  // Re-run after Astro view transitions
+  document.addEventListener('astro:after-swap', initScrollReveal);
+</script>

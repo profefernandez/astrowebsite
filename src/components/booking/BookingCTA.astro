@@ -1,0 +1,72 @@
+---
+import { Target, MessageSquare } from '@lucide/astro';
+---
+
+<section class="bg-void py-20 px-6">
+  <div class="max-w-4xl mx-auto text-center">
+    {/* Heading */}
+    <h2 class="text-3xl md:text-4xl font-bold text-neutral-100 mb-4">
+      Ready to Get Started?
+    </h2>
+    <p class="text-neutral-100/70 text-lg mb-12 max-w-2xl mx-auto">
+      See how AI-powered tools built on ethical frameworks can transform your practice.
+    </p>
+
+    {/* Option Cards */}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
+      {/* Demo Card */}
+      <a
+        href="#demo"
+        class="group bg-white/10 backdrop-blur rounded-xl p-6 text-neutral-100 hover:bg-white/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-filament/10"
+      >
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-filament/10 text-filament mb-4">
+          <Target class="w-6 h-6" />
+        </div>
+        <h3 class="text-xl font-semibold mb-2">15-Minute Demo</h3>
+        <p class="text-neutral-100/70 text-sm mb-4">
+          See our AI tools in action. Get a hands-on walkthrough of the platform
+          and discover what's possible.
+        </p>
+        <span class="inline-flex items-center gap-1 text-filament font-semibold text-sm group-hover:gap-2 transition-all duration-200">
+          Schedule Demo
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </a>
+
+      {/* Consultation Card */}
+      <a
+        href="#consultation"
+        class="group bg-white/10 backdrop-blur rounded-xl p-6 text-neutral-100 hover:bg-white/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-clarity-blue/10"
+      >
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-clarity-blue/10 text-clarity-blue mb-4">
+          <MessageSquare class="w-6 h-6" />
+        </div>
+        <h3 class="text-xl font-semibold mb-2">15-Minute Consultation</h3>
+        <p class="text-neutral-100/70 text-sm mb-4">
+          Discuss your AI implementation needs. We'll help you find the right
+          tools and approach for your goals.
+        </p>
+        <span class="inline-flex items-center gap-1 text-clarity-blue font-semibold text-sm group-hover:gap-2 transition-all duration-200">
+          Book Consultation
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </a>
+    </div>
+
+    {/* AI Assistant Link */}
+    <p class="text-neutral-100/60 text-sm">
+      Or
+      <a
+        href="/book"
+        class="text-filament hover:text-filament-hot underline underline-offset-4 transition-colors duration-200"
+      >
+        chat with our AI assistant
+      </a>
+      to find the best option for you.
+    </p>
+  </div>
+</section>

@@ -1,0 +1,182 @@
+---
+import { MessageCircle, X } from '@lucide/astro';
+
+interface Props {
+  embedCode: string;
+  mode?: 'inline' | 'floating';
+}
+
+const { embedCode, mode = 'inline' } = Astro.props;
+const hasEmbed = embedCode && embedCode.trim().length > 0;
+---
+
+{mode === 'inline' && (
+  <div class="chatbot-embed-inline">
+    {hasEmbed ? (
+      <div
+        class="min-h-[500px] rounded-xl shadow-lg overflow-hidden bg-void-surface"
+        set:html={embedCode}
+      />
+    ) : (
+      <div class="min-h-[500px] rounded-xl shadow-lg overflow-hidden bg-void-surface flex items-center justify-center">
+        <div class="text-center p-8">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-filament/10 text-filament mb-4">
+            <MessageCircle class="w-6 h-6" />
+          </div>
+          <h3 class="text-xl font-semibold text-neutral-100 mb-3">
+            Chat is currently unavailable
+          </h3>
+          <p class="text-neutral-100/70 mb-6">
+            You can still book a session directly using the links below.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="/book#demo"
+              class="inline-block px-6 py-3 bg-filament text-void font-semibold rounded-lg hover:bg-filament-hot hover:text-white transition-colors duration-200"
+            >
+              Book a 15-Minute Demo
+            </a>
+            <a
+              href="/book#consultation"
+              class="inline-block px-6 py-3 bg-clarity-blue text-white font-semibold rounded-lg hover:bg-clarity-blue/90 transition-colors duration-200"
+            >
+              Book a Consultation
+            </a>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+)}
+
+{mode === 'floating' && (
+  <div class="chatbot-embed-floating" id="chatbot-floating-widget">
+    {/* Toggle Button */}
+    <button
+      id="chatbot-toggle-btn"
+      type="button"
+      class="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-filament shadow-lg hover:bg-filament-hot transition-colors duration-200 z-50 flex items-center justify-center animate-glow-pulse cursor-pointer text-void"
+      aria-label="Open chat"
+    >
+      <span id="chatbot-btn-icon" class="flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+      </span>
+    </button>
+
+    {/* Chat Panel */}
+    <div
+      id="chatbot-panel"
+      class="fixed bottom-24 right-6 w-96 h-[500px] bg-void-surface rounded-xl shadow-2xl z-50 hidden flex-col overflow-hidden"
+    >
+      {/* Header */}
+      <div class="flex items-center justify-between px-4 py-3 bg-void">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-filament"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          <h4 class="text-neutral-100 font-semibold text-sm">Chat with us</h4>
+        </div>
+        <button
+          id="chatbot-close-btn"
+          type="button"
+          class="text-neutral-100/70 hover:text-neutral-100 transition-colors duration-200 leading-none cursor-pointer"
+          aria-label="Close chat"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      {/* Body */}
+      <div class="flex-1 overflow-hidden">
+        {hasEmbed ? (
+          <div class="w-full h-full" set:html={embedCode} />
+        ) : (
+          <div class="flex items-center justify-center h-full p-6">
+            <div class="text-center">
+              <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-filament/10 text-filament mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              </div>
+              <h3 class="text-lg font-semibold text-neutral-100 mb-3">
+                Chat is currently unavailable
+              </h3>
+              <p class="text-neutral-100/70 text-sm mb-4">
+                Book a session directly instead.
+              </p>
+              <div class="flex flex-col gap-3">
+                <a
+                  href="/book#demo"
+                  class="inline-block px-5 py-2 bg-filament text-void font-semibold rounded-lg text-sm hover:bg-filament-hot hover:text-white transition-colors duration-200"
+                >
+                  Book a 15-Minute Demo
+                </a>
+                <a
+                  href="/book#consultation"
+                  class="inline-block px-5 py-2 bg-clarity-blue text-white font-semibold rounded-lg text-sm hover:bg-clarity-blue/90 transition-colors duration-200"
+                >
+                  Book a Consultation
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const toggleBtn = document.getElementById('chatbot-toggle-btn');
+    const closeBtn = document.getElementById('chatbot-close-btn');
+    const panel = document.getElementById('chatbot-panel');
+    const btnIcon = document.getElementById('chatbot-btn-icon');
+
+    if (!toggleBtn || !panel) return;
+
+    let isOpen = false;
+
+    const messageCircleSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+    const xSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+    function openPanel() {
+      if (!panel || !btnIcon) return;
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+      btnIcon.innerHTML = xSvg;
+      isOpen = true;
+    }
+
+    function closePanel() {
+      if (!panel || !btnIcon) return;
+      panel.classList.add('hidden');
+      panel.classList.remove('flex');
+      btnIcon.innerHTML = messageCircleSvg;
+      isOpen = false;
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (isOpen) {
+        closePanel();
+      } else {
+        openPanel();
+      }
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      closePanel();
+    });
+  });
+</script>
+
+<style>
+  @keyframes glow-pulse {
+    0%, 100% {
+      box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.4);
+    }
+    50% {
+      box-shadow: 0 0 20px 6px rgba(245, 158, 11, 0.6);
+    }
+  }
+
+  .animate-glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+</style>

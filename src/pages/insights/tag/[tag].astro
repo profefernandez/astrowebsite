@@ -1,0 +1,53 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import Container from '../../../components/shared/Container.astro';
+import BlogGrid from '../../../components/blog/BlogGrid.astro';
+import TagFilter from '../../../components/blog/TagFilter.astro';
+import { getBlogPostsByTag, getTags, getAssetURL } from '../../../lib/directus';
+import type { Tag } from '../../../lib/types';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const tags = await getTags();
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tagData: tag },
+  }));
+}
+
+interface Props {
+  tagData: Tag;
+}
+
+const { tagData } = Astro.props;
+const { tag } = Astro.params;
+
+const posts = await getBlogPostsByTag(tag!);
+const allTags = await getTags();
+
+// Map posts to include resolved image URLs and flattened tags
+const mappedPosts = posts.map((post) => ({
+  title: post.title,
+  slug: post.slug,
+  excerpt: post.excerpt,
+  published_date: post.published_date,
+  featured_image: post.featured_image ? getAssetURL(post.featured_image) : '',
+  tags: post.tags
+    ? post.tags.map((t) => ({
+        name: t.tags_id.name,
+        slug: t.tags_id.slug,
+      }))
+    : [],
+}));
+---
+<PageLayout title={`Insights: ${tagData.name}`} description={`Insights tagged with "${tagData.name}".`}>
+  <section class="section-padding bg-void">
+    <Container>
+      <TagFilter tags={allTags} activeTag={tag} />
+      <div class="mt-10">
+        <BlogGrid posts={mappedPosts} />
+      </div>
+    </Container>
+  </section>
+</PageLayout>

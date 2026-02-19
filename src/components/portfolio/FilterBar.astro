@@ -1,0 +1,87 @@
+---
+interface Props {
+  categories: string[];
+  activeCategory?: string;
+}
+
+const { categories, activeCategory = 'all' } = Astro.props;
+---
+
+<nav class="mb-10 -mx-4 px-4 overflow-x-auto scrollbar-hide" aria-label="Portfolio filters">
+  <div class="flex gap-3 min-w-max pb-2" id="filter-bar">
+    <button
+      class:list={[
+        'filter-btn px-5 py-2 rounded-full text-sm font-display font-semibold transition-all duration-300 whitespace-nowrap cursor-pointer',
+        activeCategory === 'all'
+          ? 'bg-filament text-void'
+          : 'bg-void-surface text-neutral-100 hover:bg-filament/20',
+      ]}
+      data-filter="all"
+      aria-pressed={activeCategory === 'all' ? 'true' : 'false'}
+    >
+      All
+    </button>
+
+    {categories.map((category) => (
+      <button
+        class:list={[
+          'filter-btn px-5 py-2 rounded-full text-sm font-display font-semibold transition-all duration-300 whitespace-nowrap cursor-pointer',
+          activeCategory === category
+            ? 'bg-filament text-void'
+            : 'bg-void-surface text-neutral-100 hover:bg-filament/20',
+        ]}
+        data-filter={category}
+        aria-pressed={activeCategory === category ? 'true' : 'false'}
+      >
+        {category}
+      </button>
+    ))}
+  </div>
+</nav>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const filterBar = document.getElementById('filter-bar');
+    const projectGrid = document.getElementById('project-grid');
+
+    if (!filterBar || !projectGrid) return;
+
+    const buttons = filterBar.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const cards = projectGrid.querySelectorAll<HTMLElement>('[data-category]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+
+        // Update active states
+        buttons.forEach((b) => {
+          b.classList.remove('bg-filament', 'text-void');
+          b.classList.add('bg-void-surface', 'text-neutral-100', 'hover:bg-filament/20');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.remove('bg-void-surface', 'text-neutral-100', 'hover:bg-filament/20');
+        btn.classList.add('bg-filament', 'text-void');
+        btn.setAttribute('aria-pressed', 'true');
+
+        // Filter cards
+        cards.forEach((card) => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+</style>

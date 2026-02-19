@@ -1,0 +1,45 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Container from '../components/shared/Container.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  og_image?: string;
+}
+
+const { title, description, og_image } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} og_image={og_image}>
+  <!-- Page Title Section -->
+  <section class="relative overflow-hidden bg-void py-28 md:py-36">
+    <!-- Ambient glow -->
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(ellipse at 50% 50%, rgba(245,158,11,0.06) 0%, transparent 60%);"
+    ></div>
+
+    <Container class="relative z-10">
+      <h1
+        class="font-display font-bold text-neutral-100 text-balance"
+        style="font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem); line-height: 1.05; letter-spacing: -0.03em;"
+        data-reveal-words
+      >
+        {title}
+      </h1>
+      {description && (
+        <p
+          class="mt-6 text-neutral-100/80 max-w-2xl"
+          style="font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);"
+          data-reveal
+        >
+          {description}
+        </p>
+      )}
+    </Container>
+  </section>
+
+  <!-- Page Content -->
+  <slot />
+</BaseLayout>

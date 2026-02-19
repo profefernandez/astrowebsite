@@ -1,0 +1,119 @@
+---
+import { Zap } from '@lucide/astro';
+
+const currentYear = new Date().getFullYear();
+
+const quickLinks = [
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
+  { label: 'Our Work', href: '/work' },
+  { label: 'Insights', href: '/insights' },
+];
+
+const socialLinks = [
+  { label: 'LinkedIn', href: 'https://linkedin.com' },
+  { label: 'Twitter/X', href: 'https://x.com' },
+  { label: 'Substack', href: 'https://substack.com' },
+];
+---
+
+<footer class="bg-void-surface text-neutral-60">
+  <!-- WattDivider -->
+  <div class="h-1 w-full bg-gradient-to-r from-filament via-filament-hot to-clarity-blue"></div>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
+      <!-- Column 1: Company Info -->
+      <div>
+        <a href="/" class="inline-flex items-center gap-2 mb-4">
+          <span class="text-2xl font-display font-bold text-filament inline-flex items-center gap-1">
+            <Zap class="w-6 h-6 fill-filament stroke-filament" aria-hidden="true" /> 60W
+          </span>
+        </a>
+        <p class="text-neutral-60 text-sm leading-relaxed">
+          Social Work Human Practice AI Agency. Ethical AI that amplifies human connection, never replaces it.
+        </p>
+      </div>
+
+      <!-- Column 2: Quick Links -->
+      <div>
+        <h3 class="font-display font-semibold text-neutral-100 text-sm uppercase tracking-wider mb-4">
+          Quick Links
+        </h3>
+        <ul class="space-y-2">
+          {quickLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="text-sm text-neutral-60 hover:text-filament transition-colors"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Column 3: Connect -->
+      <div>
+        <h3 class="font-display font-semibold text-neutral-100 text-sm uppercase tracking-wider mb-4">
+          Connect
+        </h3>
+        <ul class="space-y-2">
+          {socialLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sm text-neutral-60 hover:text-filament transition-colors"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Column 4: Newsletter -->
+      <div>
+        <h3 class="font-display font-semibold text-neutral-100 text-sm uppercase tracking-wider mb-4">
+          Newsletter
+        </h3>
+        <p class="text-sm text-neutral-60 mb-4">
+          Get insights on ethical AI in social work, delivered to your inbox.
+        </p>
+        <form class="flex gap-2" action="#newsletter" method="POST">
+          <label for="footer-email" class="sr-only">Email address</label>
+          <input
+            id="footer-email"
+            type="email"
+            name="email"
+            placeholder="your@email.com"
+            required
+            class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-void-elevated border border-neutral-30/20 text-neutral-100 placeholder:text-neutral-30 text-sm focus:outline-none focus:border-filament focus:ring-1 focus:ring-filament transition-colors"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-lg bg-filament text-void text-sm font-semibold hover:bg-filament-glow hover:shadow-[0_0_15px_rgba(245,166,35,0.3)] transition-all duration-300 flex-shrink-0"
+          >
+            Join
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="border-t border-neutral-30/10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-30">
+        <p>&copy; {currentYear} 60 Watts of Clarity. All rights reserved.</p>
+        <div class="flex items-center gap-4">
+          <a href="/privacy" class="hover:text-neutral-60 transition-colors">Privacy</a>
+          <a href="/terms" class="hover:text-neutral-60 transition-colors">Terms</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
