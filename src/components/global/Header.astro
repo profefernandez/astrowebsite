@@ -1,7 +1,8 @@
 ---
-import { Zap } from '@lucide/astro';
+import { getAssetURL } from '../../lib/directus';
 
 const pathname = Astro.url.pathname;
+const logoURL = getAssetURL('31fb05ee-6d3c-43c5-896b-46586070af64');
 
 const navLinks = [
   { label: 'About', href: '/about' },
@@ -23,13 +24,12 @@ function isActive(href: string): boolean {
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-16 md:h-20">
       <!-- Logo -->
-      <a href="/" class="flex items-center gap-2 group">
-        <span class="text-2xl md:text-3xl font-display font-bold text-filament group-hover:animate-flicker transition-colors inline-flex items-center gap-1">
-          <Zap class="w-6 h-6 md:w-7 md:h-7 fill-filament stroke-filament" aria-hidden="true" /> 60W
-        </span>
-        <span class="hidden lg:inline-block text-neutral-60 text-sm font-body font-medium border-l border-neutral-30/30 pl-2 ml-1">
-          60 Watts of Clarity
-        </span>
+      <a href="/" class="flex items-center group">
+        <img
+          src={logoURL}
+          alt="60 Watts of Clarity"
+          class="h-10 md:h-12 w-auto transition-opacity duration-300 group-hover:opacity-80"
+        />
       </a>
 
       <!-- Desktop Navigation -->

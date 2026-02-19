@@ -1,5 +1,5 @@
 import { createDirectus, rest, readItems, readSingleton, staticToken } from '@directus/sdk';
-import type { DirectusSchema, BlogPost, CaseStudy, Project, Service, Framework, Testimonial, TimelineEvent, SiteSettings, Tag } from './types';
+import type { DirectusSchema, BlogPost, CaseStudy, Project, Service, Framework, Testimonial, TimelineEvent, SiteSettings, Tag, Agent } from './types';
 
 const DIRECTUS_URL = import.meta.env.PUBLIC_DIRECTUS_URL || 'http://localhost:8055';
 const DIRECTUS_TOKEN = import.meta.env.DIRECTUS_TOKEN || '';
@@ -229,6 +229,35 @@ export async function getTags(): Promise<Tag[]> {
   }
 }
 
+// --- Agents ---
+export async function getAgents(): Promise<Agent[]> {
+  try {
+    return await client.request(
+      readItems('agents', {
+        filter: { status: { _eq: 'published' } },
+        sort: ['sort'],
+        fields: ['*'],
+      })
+    ) as Agent[];
+  } catch {
+    return [];
+  }
+}
+
+export async function getAgent(assistantId: string): Promise<Agent | null> {
+  try {
+    const agents = await client.request(
+      readItems('agents', {
+        filter: { assistant_id: { _eq: assistantId }, status: { _eq: 'published' } },
+        limit: 1,
+      })
+    ) as Agent[];
+    return agents[0] || null;
+  } catch {
+    return null;
+  }
+}
+
 // --- Preview: fetch any item by collection + ID (ignores status) ---
 export async function getPreviewItem<T = Record<string, unknown>>(
   collection: string,
@@ -252,7 +281,7 @@ export async function getPreviewItem<T = Record<string, unknown>>(
 // --- Asset URL Helper ---
 export function getAssetURL(id: string): string {
   if (!id) return '/placeholder.svg';
-  return `${DIRECTUS_URL}/assets/${id}`;
+  return `${DIRECTUS_URL}/assets/${id}?access_token=${DIRECTUS_TOKEN}`;
 }
 
 // --- Default Site Settings (fallback when Directus is unavailable) ---

@@ -105,6 +105,15 @@ const { type, study, project } = Astro.props;
           <TestimonialQuote quote={study.testimonial} client_name={study.client_name} />
         </div>
       )}
+
+      <!-- External Link -->
+      {study.external_link && (
+        <div class="mt-12" data-reveal>
+          <Button href={study.external_link} variant="primary" size="lg">
+            View Live Site &rarr;
+          </Button>
+        </div>
+      )}
     </div>
   </CaseStudyLayout>
 )}

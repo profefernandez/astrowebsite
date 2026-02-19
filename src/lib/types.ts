@@ -56,6 +56,7 @@ export interface CaseStudy {
   testimonial_title: string;
   featured_image: string;
   gallery: string[];
+  external_link: string;
   status: 'published' | 'draft';
 }
 
@@ -112,6 +113,16 @@ export interface TimelineEvent {
   sort: number;
 }
 
+export interface Agent {
+  id: number;
+  name: string;
+  assistant_id: string;
+  description: string;
+  placeholder: string;
+  sort: number;
+  status: 'published' | 'draft';
+}
+
 export interface DirectusSchema {
   site_settings: SiteSettings;
   blog_posts: BlogPost[];
@@ -122,4 +133,5 @@ export interface DirectusSchema {
   testimonials: Testimonial[];
   timeline_events: TimelineEvent[];
   tags: Tag[];
+  agents: Agent[];
 }
